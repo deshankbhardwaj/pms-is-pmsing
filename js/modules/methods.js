@@ -13,25 +13,61 @@ const channels = (ctx) => {
 };
 
 // Methods in practice: one method at a time (research, who uses it, who moved away, PRISM's use), then what is new.
+// Where the engine puts a method, read live from this run's blends; or why it is in none.
+function whereUsed(ctx, id, m) {
+  if (m.public_sector_only && ctx.out.org.sector !== 'public') return { on: false, text: 'Public-sector organisations only.' };
+  const byRole = new Map();
+  for (const p of ctx.out.pools) {
+    const o = byRole.get(p.role_id) || { all: [], has: {} };
+    o.all.push(p.homeCountry);
+    const it = p.methods.items.find((x) => x.id === id);
+    if (it) o.has[p.homeCountry] = it.pct;
+    byRole.set(p.role_id, o);
+  }
+  const CN = { IN: 'India', CN: 'China', ALL: 'India + China' };
+  const parts = [];
+  for (const [rid, o] of byRole) {
+    const got = Object.entries(o.has);
+    if (!got.length) continue;
+    const t = ctx.idx.role.get(rid)?.title || rid;
+    const same = got.length === o.all.length && new Set(got.map(([, v]) => v)).size === 1;
+    parts.push(same ? `${t} ${got[0][1]}%` : `${t} ${got.map(([c, v]) => `${v}% in ${CN[c]}`).join(', ')}${got.length < o.all.length ? ` (not in ${o.all.filter((c) => !(c in o.has)).map((c) => CN[c]).join(', ')})` : ''}`);
+  }
+  if (parts.length) return { on: true, text: parts.join(' · ') };
+  // in no blend: its best fit, and where it ranked there
+  let best = null;
+  for (const p of ctx.out.pools) {
+    const k = p.methods.all.findIndex((x) => x.id === id);
+    if (k >= 0 && (!best || k < best.k || (k === best.k && p.methods.all[k].affinity > best.a))) best = { k, a: p.methods.all[k].affinity, role: p.role_id };
+  }
+  if (id === 'ranking') return { on: false, text: 'No pool passes the three ranking tests in this run, so no one is ranked.' };
+  return { on: false, text: best ? `In no blend here. Its best fit is ${ctx.idx.role.get(best.role)?.title || best.role}, where it comes ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'][best.k] || `#${best.k + 1}`} (the top ${ctx.rules.methods.top_n} are blended).` : 'In no blend here.' };
+}
 function practice(ctx, pool) {
   const all = ctx.rules.methods.methods.filter((m) => EVIDENCE[m.id]);
   const inBlend = Object.fromEntries(pool.methods.items.map((i) => [i.id, i.pct]));
-  const want = ctx.sel('mixMethod', pool.methods.items[0]?.id);
-  const m = all.find((x) => x.id === want) || all[0];
-  ctx.state.sel.mixMethod = m.id;
-  const ev = EVIDENCE[m.id];
-  const chip = (x) => `<button class="chipbtn${x.id === m.id ? ' on' : ''}" data-mip="${esc(x.id)}" aria-pressed="${x.id === m.id}">${esc(x.name)}${inBlend[x.id] ? ` <b>${inBlend[x.id]}%</b>` : ''}</button>`;
-  const fam = (f) => all.filter((x) => x.family === f).map(chip).join('');
+  const want = ctx.state.sel.mixMethod ?? pool.methods.items[0]?.id;
+  const roleT = esc(ctx.idx.role.get(ctx.state.sel.mixRole)?.title || 'this role');
+  const fill = (t) => String(t).replace(/\{org\}/g, ctx.out.org.org_name || 'This organisation').replace(/\{pace\}/g, ctx.out.org.pace ?? '—').replace(/\{checkins\}/g, ctx.out.cadence?.checkins || 'regular');
   const list = (xs) => `<ul class="mip-list">${xs.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  const row = (m) => {
+    const ev = EVIDENCE[m.id], w = whereUsed(ctx, m.id, m), open = m.id === want;
+    return `<div class="mj${inBlend[m.id] ? ' hit' : ''}${open ? ' open' : ''}" data-mj="${esc(m.id)}">
+      <button class="mj-head" data-mip="${esc(m.id)}" aria-expanded="${open}" aria-controls="mjd-${esc(m.id)}">
+        <span class="mj-name"><b>${esc(m.name)}</b><span class="tag ${m.family === 'traditional' ? 'warn' : 'info'}">${esc(m.family)}</span>${inBlend[m.id] ? `<span class="tag purple">${inBlend[m.id]}% of ${roleT}</span>` : ''}</span>
+        <span class="mj-cell"><span class="lab">Who uses it</span>${esc(ev.usedBy)}</span>
+        <span class="mj-cell"><span class="lab">Who moved away, or its limit</span>${esc(ev.notBy)}</span>
+        <span class="mj-cell mj-why"><span class="lab">Why PRISM uses it</span>${esc(fill(ev.why))}</span>
+        <span class="mj-where${w.on ? '' : ' off'}"><span class="lab">Where in PRISM now</span>${esc(w.text)}</span>
+        <span class="mj-more" aria-hidden="true">${open ? 'Hide the evidence ▴' : 'The research and sources ▾'}</span>
+      </button>
+      ${open ? `<div class="mj-detail" id="mjd-${esc(m.id)}"><div class="mip-cols"><div><h3>What the research says</h3>${list(ev.research)}</div><div><h3>Who uses it</h3>${list(ev.uses)}</div><div><h3>Who moved away, or its limits</h3>${list(ev.away)}</div></div>
+        <p class="small muted mt mip-src">Sources: ${srcLinks(ev.sources)}</p></div>` : ''}</div>`;
+  };
   return `
-    <div class="card mt" id="mipCard"><div class="row between"><h2 class="h4" style="margin:0">Methods in practice · research, who uses them, who moved away</h2><span class="small muted">Documented cases with sources. Percentages show this role's blend.</span></div>
-      <div class="mip-pick mt" role="group" aria-label="Choose a method"><span class="mip-fam t">Traditional</span>${fam('traditional')}<span class="mip-fam c">Contemporary</span>${fam('contemporary')}</div>
-      <div class="mip-body mt" id="mipBody">
-        <div class="row mip-head"><h3 class="h4" style="margin:0">${esc(m.name)}</h3><span class="tag ${m.family === 'traditional' ? 'warn' : 'info'}">${esc(m.family)}</span>${m.public_sector_only ? '<span class="tag">public sector only</span>' : ''}${inBlend[m.id] ? `<span class="tag purple">${inBlend[m.id]}% of ${esc(ctx.idx.role.get(ctx.state.sel.mixRole)?.title || 'this role')}'s blend</span>` : ''}</div>
-        <div class="mip-cols mt"><div><h4>What the research says</h4>${list(ev.research)}</div><div><h4>Who uses it</h4>${list(ev.uses)}</div><div><h4>Who moved away, or its limits</h4>${list(ev.away)}</div></div>
-        <p class="mip-prism mt"><b>In PRISM:</b> ${esc(ev.prism)}</p>
-        <p class="small muted mt mip-src">Sources: ${srcLinks(ev.sources)}</p>
-      </div>
+    <div class="card mt" id="mipCard"><div class="row between"><h2 class="h4" style="margin:0">Why each method: who uses it, who moved away, and why PRISM uses it</h2><span class="small muted">Highlighted: in ${roleT}'s blend. Click a method for the research and sources.</span></div>
+      <p class="why mt">Every example is a documented case. "Where in PRISM now" is read from this run, so it changes when you change a rule, a role or the Strategy DNA.</p>
+      <div class="mj-list mt"><div class="mj-fam">Traditional</div>${all.filter((m) => m.family === 'traditional').map(row).join('')}<div class="mj-fam">Contemporary</div>${all.filter((m) => m.family === 'contemporary').map(row).join('')}</div>
       <p class="why mt">Also in the textbooks, and folded into the methods above: the graphic rating scale (the 1–5 scale under every method), the essay (the review notes), paired comparison (inside Ranking), competency assessment (360° and BARS) and people analytics (the engine itself).</p></div>
     <div class="card mt" id="novelCard"><h2 class="h4">What is new in PRISM, and why we chose it</h2>
       <p class="why">No company is documented as doing these exactly as PRISM does. Each one starts from a real practice or finding, named below, and the reason we changed it.</p>
@@ -81,7 +117,7 @@ export default {
     const rid = ctx.state.sel.mixRole;
     if (!rid || !root.querySelector('#channels')) return;
     root.querySelectorAll('[data-role]').forEach((b) => b.addEventListener('click', () => ctx.setSel('mixRole', b.dataset.role)));
-    root.querySelectorAll('[data-mip]').forEach((b) => b.addEventListener('click', () => ctx.setSel('mixMethod', b.dataset.mip)));
+    root.querySelectorAll('[data-mip]').forEach((b) => b.addEventListener('click', () => ctx.setSel('mixMethod', ctx.state.sel.mixMethod === b.dataset.mip ? '' : b.dataset.mip)));
     const pool = poolOf(ctx, rid);
     const pct = Object.fromEntries(pool.methods.items.map((i) => [i.id, i.pct]));
     const prev = ctx.state.mixPrev || {};

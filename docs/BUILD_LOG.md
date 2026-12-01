@@ -297,3 +297,28 @@ All 10 existing dropdowns (the top-bar persona jump, Country Lens person and rol
 6. Method Mixer: "Methods in practice" and "What PRISM made up" replace the toolkit cards (`js/evidence.js`).
 7. Rewards: P4P levels, social loafing check, failure guards, recognition programmes, motivation card.
 8. Feedback tab: interview type, development plan and written warning, engagement guide, Jason and Susan, EI card.
+
+
+---
+
+## 2026-12-01 (later) · Each method's justification on view, and tour v3 (spec: v0.5)
+
+**Asked:** is the justification there for each method (where in industry it is used, and why we used it)? And make the dashboard tour better.
+
+### What was wrong
+- Each method had research, users and leavers, but only one method showed at a time, and its "In PRISM" line said *where* PRISM uses it, not *why*.
+- Two of those lines did not match the engine: critical incident was said to feed the safety gate (it is in no blend; the gate is a KPI), and MBO was said to be used for senior roles (at pace 9 it ranks seventh for the best-fitting role and is in no blend).
+- The tour skipped the Method Mixer and still described the Review and Rewards screens as they were before the course material went in.
+
+### What changed
+- **Method Mixer:** "Why each method" lists all 12 methods at once. Each row shows who uses it, who moved away or its limit, why PRISM uses it (the reasoning from the evidence to the choice), and "Where in PRISM now", read live from the engine: the roles and percentages, split by country where they differ, or, for a method in no blend, its best-fitting role and where it ranked there. Clicking a row opens the research and sources. The reasons are written for any loaded organisation ({org}, {pace} and {checkins} are filled in).
+- **Tour v3 (11 stops):** a new Method Mixer stop (Battery R&D's OKR blend and the justification rows); Karan's stop opens on Dessler's interview type; the Rewards stop opens on pay for performance at three levels. Every stop names its course idea ("Course link"). Seven stops have **Show me**: lower Pace to 5, open the ranking evidence, rank pools of 8, calibrate Vikram's team to evidence, test a sentence in the criticism checker, pay the bonus only from rating 3, flip Chen's card to India. Each shows its live result in the card and is put back when the tour moves on or closes, or by "Put it back". The tour's own clicks no longer count as "clicked outside".
+
+### How it was checked
+- New `tour_demo_test.py` at 1440 and 390: 11 stops, each with a course link; all 7 demos show a result with no blank or undefined text, keep the spotlight on screen and do not pause the tour; "Put it back" restores pace 9; after the tour, pace is 9, the smallest pool 20, the bonus threshold 2+, Vikram's board is back to his proposal and the test sentence is gone.
+- `course_test.py` updated: 12 rows, each with all four parts and no unfilled placeholders; an unused method says why; a row opens to its sources and closes again.
+- Tour, tour-extra, UI, data, layout, smoke, feedback, dropdown and pools suites pass (step numbers updated for the new stop). axe-core finds nothing new.
+
+### Differences from v0.5 (to fold into v0.6)
+9. Method Mixer "Why each method" rows (`usedBy`, `notBy`, `why` in `js/evidence.js`; live "Where in PRISM now").
+10. Tour v3: Method Mixer stop, course links, Show me demos with automatic undo.

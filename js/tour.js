@@ -1,5 +1,6 @@
-// Guided tour ("Story mode", v0.5 §14): a welcome card and ten stops that follow the performance cycle
-// (plan → assess → review → reward → develop → country → renew) through the VoltBridge personas.
+// Guided tour ("Story mode", v0.5 §14; v0.6): a welcome card and eleven stops that follow the performance cycle
+// (plan → assess → review → reward → develop → country → renew) through the VoltBridge personas. Each stop names the
+// course idea it shows, and most have "Show me": one live change, put back when the tour moves on.
 // Steps whose persona is not in the loaded data are skipped, so the tour also runs on an uploaded organisation.
 //
 // Motion: between stops the narrator card fades, the spotlight closes like an iris, the next screen loads under
@@ -12,53 +13,89 @@ import { signals } from './feedback.js';
 const P = (ctx, key) => ctx.personaId(key);
 const orgName = (c) => c.out.org.org_name || 'This organisation';
 const short = (n) => String(n || '').replace(/\s*\([^)]*\)\s*$/, '');
+// A stop's "demo" makes one change for the audience ("Show me") and puts it back when the tour moves on, closes or
+// the presenter presses "Put it back": save() snapshots, run() acts through the screen's own controls and returns
+// the selector to spotlight, result() describes what changed (read after the re-run), undo() restores the snapshot.
+const setRange = (sel, v) => { const inp = document.querySelector(`#page ${sel}`); if (!inp) return; inp.value = String(v); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); };
+const ruleUndo = (c, part, saved) => { const r = structuredClone(c.rules); Object.assign(r[part], saved); c.setRules(r); };
+const txt = (sel) => (document.querySelector(`#page ${sel}`)?.textContent || '').replace(/\s+/g, ' ').trim();
 const STEPS = [
-  { id: 'welcome', route: null, target: null, chapter: 'Welcome', title: () => (real() >= 8 ? 'A three-minute tour of PRISM' : 'A quick tour of PRISM'),
-    text: (c) => `${c.isSampleOrg() ? `You will follow ${orgName(c)}, a fictional EV maker with people in Pune and Shenzhen,` : `You will follow ${orgName(c)}`} once around the performance cycle: plan, assess, review, reward, develop. Scroll freely at any stop, press "Try it yourself" to explore a screen, or Esc to stop.`,
+  { id: 'welcome', route: null, target: null, chapter: 'Welcome', title: () => (real() >= 8 ? 'A four-minute tour of PRISM' : 'A quick tour of PRISM'),
+    text: (c) => `${c.isSampleOrg() ? `You will follow ${orgName(c)}, a fictional EV maker with people in Pune and Shenzhen,` : `You will follow ${orgName(c)}`} once around the performance cycle: plan, assess, review, reward, develop, then the country rules and a health check. At most stops "Show me" makes a change for you and puts it back when you move on. Scroll freely, or press Esc to stop.`,
     why: 'Every number on every screen comes from one engine run on the loaded data. Change a rule anywhere and the whole app re-runs.' },
-  { route: 'dna', target: '#dnaSliders', chapter: 'Plan', title: 'Vision sets the pace',
+  { route: 'dna', target: '#dnaSliders', chapter: 'Plan', concept: 'Strategy sets the PMS', title: 'Vision sets the pace',
     text: (c) => {
       const p = Number(c.out.org.pace);
-      const lead = c.isSampleOrg() ? `${orgName(c)} sells EVs in a price war, so its Pace is set to ${p}${p >= 8 ? ': "cutthroat"' : ''}.` : `${orgName(c)}'s Pace is ${p}.`;
-      return `${lead} ${p >= 9 ? 'Move Pace down, then back up to 9,' : 'Move Pace to 9'} and watch the "What changed" panel: review rhythm, improvement-plan length and reward tiers all re-tune.`;
+      return `${c.isSampleOrg() ? `${orgName(c)} sells EVs in a price war, so its Pace is ${p}${p >= 8 ? ' ("cutthroat")' : ''}.` : `${orgName(c)}'s Pace is ${p}.`} Pace decides how often people get feedback, how long an improvement plan runs and how sharp the reward tiers are: ${c.out.cadence.checkins} check-ins, ${c.out.cadence.reviews} reviews and ${c.out.cadence.pip_days} plans right now.`;
     },
+    demo: { label: 'Show me: lower Pace to 5', save: (c) => c.state.data.Org[0].pace, run: () => { setRange('#s-pace', 5); return '#dnaSliders'; },
+      result: (c) => `At Pace 5: ${c.out.cadence.checkins} check-ins, ${c.out.cadence.reviews} reviews, ${c.out.cadence.pip_days} improvement plans. "What changed" lists every effect.`,
+      undo: (c, v) => { c.state.data.Org[0].pace = v; c.rerun(true); }, back: (c, v) => `Pace is back at ${v}.` },
     why: 'Pace ≥ 8 means monthly check-ins, quarterly reviews, sharper 15/75/10 reward tiers and shorter PIPs. The PMS follows the strategy, not habit.' },
-  { route: 'jobs', need: ['ritu'], before: (c) => { c.state.sel.role = 'ASM'; }, target: '#jdFlip', who: 'ritu', chapter: 'Plan', title: "Ritu's job, on one card",
-    text: 'Ritu Deshmukh leads an assembly line in Pune. Her JD comes from observation, time study and critical incidents. Flip the card: her scorecard carries a high-voltage safety gate, and her role gets a traditional-heavy appraisal blend.',
-    why: 'Standardised, safety-critical work is judged best against clear standards (checklist, BARS, KPI scorecard). A gate makes safety non-negotiable: fail it and the rating is capped.' },
-  { route: 'ranking', need: ['arjun', 'karan'], scope: 'country', before: (c) => { c.state.sel.pool = 'SAL|IN'; }, target: '#lbCard', who: 'arjun', chapter: 'Assess', title: 'Arjun leads. Karan is capped.',
+  { route: 'jobs', need: ['ritu'], before: (c) => { c.state.sel.role = 'ASM'; }, target: '#jdFlip', who: 'ritu', chapter: 'Plan', concept: 'Job analysis', title: "Ritu's job, on one card",
+    text: 'Ritu Deshmukh leads an assembly line in Pune. Her job description comes from observation, time study and critical incidents. Flip the card: her scorecard carries a high-voltage safety gate. Fail it and her rating is capped, whatever her output.',
+    why: 'Standardised, safety-critical work is judged best against clear standards. A gate makes safety non-negotiable.' },
+  { route: 'methods', needRole: 'BRD', before: (c) => { c.state.sel.mixRole = 'BRD'; c.state.sel.mixMethod = ''; }, target: '[data-mj="okr"]', chapter: 'Assess', concept: 'Traditional and contemporary methods', title: 'A different appraisal for every job',
+    text: (c) => {
+      const okr = c.out.pools.find((p) => p.role_id === 'BRD')?.methods.items.find((x) => x.id === 'okr')?.pct;
+      return `Battery R&D is judged ${okr ? `${okr}% on OKRs` : 'mostly on OKRs'}, because its work is uncertain; Ritu's assembly line gets checklists, BARS and KPIs. Each method has one row: who uses it in industry, who moved away from it, and why PRISM uses it. "Where in PRISM now" is read live from the engine.`;
+    },
+    demo: { label: 'Show me: ranking', save: (c) => c.state.sel.mixMethod, run: (c) => { c.setSel('mixMethod', 'ranking'); return '[data-mj="ranking"]'; },
+      result: () => `GE, Huawei and Alibaba ranked on a curve; Microsoft, Accenture, Infosys and TCS dropped it. PRISM ranks only ${(document.querySelector('#page [data-mj="ranking"] .mj-where')?.lastChild?.textContent || 'the pools that pass its tests').trim()}, for rewards only. The sources are under the row.`,
+      undo: (c, v) => { c.state.sel.mixMethod = v; } },
+    why: 'No method wins everywhere. Each role is scored on eight job traits plus the company\'s pace, and the three best-fitting methods are blended.' },
+  { route: 'ranking', need: ['arjun', 'karan'], scope: 'country', before: (c) => { c.state.sel.pool = 'SAL|IN'; }, target: '#lbCard', who: 'arjun', chapter: 'Assess', concept: 'Forced distribution, for rewards only', title: 'Arjun leads. Karan is capped.',
     text: 'Sales India is a large pool of measurable, individual work, so forced tiers are allowed, for the bonus only. Arjun tops it and earns the Club trip. Karan is #2 on units but failed the fair-selling gate: no top tier, rating capped at 2. Remember Karan: his review is three stops away.',
     why: 'How matters as much as what. The gate is checked before anyone is ranked.' },
-  { route: 'ranking', need: ['wang'], scope: 'country', before: (c) => { c.state.sel.pool = 'CSA|CN'; }, target: '#tree', who: 'wang', chapter: 'Assess', title: "Wang Fang's pool is too small",
+  { route: 'ranking', need: ['wang'], scope: 'country', before: (c) => { c.state.sel.pool = 'CSA|CN'; }, target: '#tree', who: 'wang', chapter: 'Assess', concept: 'Pool size and fairness', title: "Wang Fang's pool is too small",
     text: 'Same screen, another pool. Customer Support in Shenzhen has 8 people, so the engine refuses to rank them: in a pool this small, one bad month would decide a tier. They are judged against absolute standards instead.',
+    demo: { label: 'Show me: rank pools of 8 or more', save: (c) => ({ min_pool_any_ranking: c.rules.ranking.min_pool_any_ranking, min_pool_forced_distribution: c.rules.ranking.min_pool_forced_distribution }),
+      run: () => { setRange('#r-any', 8); return '#tree'; },
+      result: (c) => { const p = c.out.pools.find((x) => x.key === 'CSA|CN'); const w = { relative: 'ranked against each other (calibration, no quotas)', forced: 'put into forced tiers', absolute: 'still judged on standards' }[p?.verdict] || 'ranked'; return `With the line at 8, Wang's 8-person pool is now ${w}. One bad month for one person can now move a tier, which is why PRISM's default is 20.`; },
+      undo: (c, v) => ruleUndo(c, 'ranking', v), back: (c, v) => `Smallest pool to rank is back at ${v.min_pool_any_ranking}.` },
     why: 'Fewer than 20 comparable people → absolute standards. Fewer than 30 → calibration without quotas.' },
-  { route: 'review', need: ['vikram'], before: (c) => { c.state.sel.reviewTab = 'calib'; c.state.sel.calibMgr = P(c, 'vikram'); }, target: '#calibCard', dock: 'left', who: 'vikram', chapter: 'Review', title: 'Vikram rates everyone 4.6',
+  { route: 'review', need: ['vikram'], before: (c) => { c.state.sel.reviewTab = 'calib'; c.state.sel.calibMgr = P(c, 'vikram'); }, target: '#calibCard', dock: 'left', who: 'vikram', chapter: 'Review', concept: 'Calibration and rater bias', title: 'Vikram rates everyone 4.6',
     // on a phone the five columns scroll sideways: show the 4 and 5 columns, where his team sits
     after: (t) => { const b = t.querySelector('#calib'); if (b && b.scrollWidth > b.clientWidth) b.scrollLeft = b.scrollWidth; },
-    text: "Vikram Rao's 24-person team averages 4.65 against a company average of 3.16: a leniency flag. Press \"Calibrate to evidence\" and watch the cards move to what the data supports, then drag any card yourself.",
+    text: "Vikram Rao's 24-person team averages 4.65 against a company average of 3.16: a leniency flag. Each card sits where Vikram put it; the evidence may say otherwise. You can drag any card yourself.",
+    demo: { label: 'Show me: calibrate to evidence', save: (c) => structuredClone(c.state.calib?.[P(c, 'vikram')] ?? null),
+      run: () => { document.querySelector('#page #toEvidence')?.click(); return '#calibCard'; }, wait: 1300,
+      result: () => `The cards moved to what the data supports. Board average now ${txt('#boardMean') || '—'}. In a real meeting, the big moves are what the room discusses.`,
+      undo: (c, v) => { const m = P(c, 'vikram'); if (v) c.state.calib[m] = v; else delete c.state.calib[m]; if (c.state.route === 'review') c.rerender(); } },
     why: "Calibration is where the manager's view and the evidence meet. His \"leaders built\" score is low too, so the Consultant flags his team." },
-  { route: 'review', need: ['karan'], before: (c) => { c.state.sel.reviewTab = 'talk'; c.state.sel.talkPerson = P(c, 'karan'); }, target: '.fb-before', who: 'karan', chapter: 'Review', title: "Karan's review, without surprises",
+  { route: 'review', need: ['karan'], before: (c) => { c.state.sel.reviewTab = 'talk'; c.state.sel.talkPerson = P(c, 'karan'); }, target: '#fbType', who: 'karan', chapter: 'Review', concept: 'Dessler: the appraisal interview', title: "Karan's review meeting",
     text: (c) => {
       const r = c.row(P(c, 'karan'));
       const s = r ? signals(c, r) : null;
-      const gap = s && s.mgr !== null ? ` His manager's 360 scores average ${fmt(s.mgr, 1)}, but the evidence rating is ${s.rating}${s.gate ? ` because the ${short(s.gate.name).toLowerCase()} gate failed` : ''}.` : '';
-      return `Back to Karan, now in his review meeting.${gap} PRISM flags that before the meeting, fills the nine-point appraisal-interview checklist from his data and lists the four rules for a defensive employee. Scroll on: the criticism checker tests the sentence you plan to say.`;
+      return `PRISM tells Karan's manager which of Dessler's four interview types this is: unsatisfactory but correctable${s?.gate ? `, because the ${short(s.gate.name).toLowerCase()} gate failed` : ''}. Then how to prepare and the four rules for running it. Scroll on: the development plan, what a written warning needs, the engagement guide and emotional intelligence for the manager.`;
     },
-    why: 'Dessler\'s appraisal-interview checklist and his rules for defensive employees and for criticism, with Zenger & Folkman\'s research: 57% of people prefer corrective feedback, and 92% say it improves performance when it is delivered well.' },
-  { route: 'rewards', before: (c) => { const a = P(c, 'arjun'); if (a) c.state.sel.rewPerson = a; }, target: '#rwTeams', who: 'ritu', chapter: 'Reward', title: 'Rewards: what, when, how, who',
-    text: (c) => `${P(c, 'ritu') ? "Ritu's assembly line shares its savings through plant gainsharing (never a ranking)" : 'Plant teams share their savings through gainsharing (never a ranking)'}, and sales pays its tiers only after the fair-selling gate. Scroll on for the delivery planner for each country and the recognition wall, where anyone can send kudos.`,
+    demo: { label: 'Show me: check a sentence', save: (c) => c.state.talk?.[P(c, 'karan')]?.draft ?? '',
+      run: () => { const ta = document.querySelector('#page #critText'); if (ta) { ta.value = 'You always miss your targets. Arjun never does.'; ta.dispatchEvent(new Event('input', { bubbles: true })); } return '#critTry'; },
+      wait: 450,
+      result: () => { const n = document.querySelectorAll('#page #critCheck li.no').length; return `"You always miss your targets. Arjun never does." fails ${n} checks, including "always" and comparing him with a colleague. Rewrite it in the box and the flags clear.`; },
+      undo: (c, v) => { const ta = document.querySelector('#page #critText'); if (ta) { ta.value = v; ta.dispatchEvent(new Event('input', { bubbles: true })); } else { c.state.talk ||= {}; (c.state.talk[P(c, 'karan')] ||= {}).draft = v; } } },
+    why: 'Dessler\'s four interview types, preparation and guidelines, with Zenger & Folkman\'s research: 57% of people prefer corrective feedback, and 92% say it improves performance when it is delivered well.' },
+  { route: 'rewards', before: (c) => { const a = P(c, 'arjun'); if (a) c.state.sel.rewPerson = a; }, target: '#p4pCard', chapter: 'Reward', concept: 'Pay for performance at three levels', title: 'Rewards: individual, group, company',
+    text: 'The course\'s three levels of pay for performance, with this year\'s numbers: commission and a kicker for individuals (only after the fair-selling gate), plant gainsharing for groups (paid only above standard and split by attendance, against social loafing), and the company factor for everyone. Scroll on: why pay plans fail, recognition programmes from Indian companies, and whether money alone motivates.',
+    demo: { label: 'Show me: bonus only from rating 3', save: (c) => ({ min_rating_for_bonus: c.rules.rewards.min_rating_for_bonus }),
+      run: () => { document.querySelector('#page #minRate [data-r="3"]')?.click(); return '#rwBonus'; },
+      result: () => `${[...document.querySelectorAll('#page #rwBonus p.small b:first-child')].map((b) => b.textContent.trim()).join(' · ')} now get a bonus. A rating of 2 no longer pays, which answers "why does everyone get one?"`,
+      undo: (c, v) => ruleUndo(c, 'rewards', v), back: (c, v) => `The bonus starts at rating ${v.min_rating_for_bonus} again.` },
     why: 'India pays with the April cycle and runs a Diwali sales contest; China pays a year-end bonus before Spring Festival and praises at team level.' },
-  { route: 'forge', need: ['zhang'], before: (c) => { c.state.sel.forgePerson = P(c, 'zhang'); c.state.sel.forgeMonth = 0; c.state.forgeAutoplay = true; }, target: '#helix', who: 'zhang', chapter: 'Develop', title: 'Zhang Wei: 0.7 is a win',
+  { route: 'forge', need: ['zhang'], before: (c) => { c.state.sel.forgePerson = P(c, 'zhang'); c.state.sel.forgeMonth = 0; c.state.forgeAutoplay = true; }, target: '#helix', who: 'zhang', chapter: 'Develop', concept: 'Born 30 · Built 70', title: 'Zhang Wei: 0.7 is a win',
     text: 'Zhang hit 0.7 on stretch OKRs, which counts as success. He is a first-time team lead on a stretch assignment, so the shield keeps him out of ranking. Watch his year build the helix: each stamp is an experience with a reflection and a feedback source.',
     why: 'Arvey et al. (2006): about 30% of the variance in leadership role occupancy was genetic. PRISM never measures that part. It is built to grow the other 70%.' },
-  { route: 'lens', need: ['chen'], before: (c) => { c.state.sel.lensPerson = P(c, 'chen'); c.state.sel.lensMode = 'compare'; }, target: '.dark-card', who: 'chen', chapter: 'Country', title: 'Chen Jing, two rulebooks',
-    text: 'Chen is in the bottom 10% of the China sales pool. The first line of the card is the next step: in China, training or reassignment, because a low rank alone is not a lawful exit ground. Flip the card: in India the same data leads to a documented PIP.',
+  { route: 'lens', need: ['chen'], before: (c) => { c.state.sel.lensPerson = P(c, 'chen'); c.state.sel.lensMode = 'compare'; }, target: '.dark-card', who: 'chen', chapter: 'Country', concept: 'Country rules: India and China', title: 'Chen Jing, two rulebooks',
+    text: 'Chen is in the bottom 10% of the China sales pool. The first line of the card is the next step: in China, training or reassignment, because a low rank alone is not a lawful exit ground.',
+    demo: { label: 'Show me: the same data in India', save: () => null, run: () => { document.querySelector('#page #flipLens')?.click(); return '.dark-card'; }, wait: 900,
+      result: () => 'In India the same data leads to a documented improvement plan. Same person, same numbers, a different lawful next step.', undo: () => {} },
     why: 'China: Labour Contract Law Art. 40(2) and SPC Guiding Case No. 18. Try the IN / CN buttons in the top bar: the whole app re-runs under that country.' },
-  { route: 'consultant', target: '.mat', chapter: 'Renew', title: "The consultant's report",
+  { route: 'consultant', target: '.mat', chapter: 'Renew', concept: 'Consulting on performance', title: "The consultant's report",
     text: (c) => `Last stop. A 12-question health check, pre-filled from the data, gives ${orgName(c)} a maturity level and a ranked list of fixes. Below it: the bias detector, the development-room audit, a rollout plan and a risk register. Print it as a consultant's report.`,
     why: 'Consulting and planning on performance, in one place. Change any answer and the radar redraws.' },
 ];
 
+let demo = null;       // the live "Show me" change on this stop: { d, saved }
 let spot = null, card = null, steps = STEPS, i = 0, ctxRef = null, seq = 0, busy = false, target = null, expected = null, skipped = 0, box = null, gliding = false;
 // Where the card sits for this stop: beside the highlight, under it, docked at the bottom (the spotlight stops above
 // the card: phones, and wide targets too tall to leave room), or docked inside it at the left (calibration board).
@@ -88,8 +125,9 @@ const onHash = () => { if (card && location.hash.slice(1) !== expected) pause('T
 const onDrawer = () => { if (card) pause('Tour paused while you look at a profile. Press <b>▶ Tour</b> to pick up where you left off.'); };
 const inSpot = (x, y) => box && x >= box.left && x <= box.left + box.width && y >= box.top && y <= box.top + box.height;
 // Clicks on the dimmed page pause the tour; the highlighted part, the card and "What changed" stay usable.
+// The tour's own "Show me" clicks (not trusted events) pass through.
 // Scrolling is never blocked: nothing covers the page except the (click-through) spotlight.
-const outside = (e) => !!card && !card.contains(e.target) && !inSpot(e.clientX, e.clientY) && !e.target.closest?.('#toast, #changes, .cb-pop');
+const outside = (e) => !!card && e.isTrusted !== false && !card.contains(e.target) && !inSpot(e.clientX, e.clientY) && !e.target.closest?.('#toast, #changes, .cb-pop');
 const onPointerDown = (e) => { if (outside(e)) e.stopPropagation(); };   // no drag can start under the dim
 const onClick = (e) => {
   if (!outside(e)) return;
@@ -144,6 +182,7 @@ function els() {
 // Close with local references, so a tour started again straight away gets fresh elements that nothing removes later.
 function close(msg) {
   if (!card) return;
+  undoDemo(false);
   const s = spot, c = card;
   spot = card = null; target = null; expected = null; box = null; seq++; busy = false; gliding = false;
   spacer?.remove(); spacer = null;
@@ -260,6 +299,45 @@ function closeMenu() {
   document.querySelector('#menuBtn')?.setAttribute('aria-expanded', 'false');
 }
 
+/* ---------------- Show me ---------------- */
+// Put back the stop's live change. Called before the tour moves on or closes, and by "Put it back".
+function undoDemo(quiet) {
+  if (!demo || !ctxRef) return false;
+  const { d, saved } = demo;
+  demo = null;
+  try { d.undo(ctxRef, saved); } catch (e) { console.warn('tour undo', e); }
+  const msg = d.back?.(ctxRef, saved);
+  if (msg && !quiet) toast(esc(msg), 2600);
+  return true;
+}
+async function runDemo() {
+  const s = steps[i], d = s?.demo, ctx = ctxRef;
+  if (!d || demo || busy || !card) return;
+  const token = seq;
+  busy = true;
+  card.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+  demo = { d, saved: d.save(ctx) };
+  const sel = d.run(ctx);
+  await wait(RM ? 80 : (d.wait ?? 380));
+  if (token !== seq || !card) return;
+  const t = sel ? await find(sel) : target;
+  if (token !== seq || !card) return;
+  if (t) target = t;
+  const res = card.querySelector('.tres');
+  if (res) { res.textContent = d.result(ctx); res.hidden = false; }
+  const btn = card.querySelector('[data-a="demo"]');
+  if (btn) { btn.dataset.a = 'undo'; btn.textContent = '↺ Put it back'; btn.classList.add('done'); }
+  mode = pickMode(target, s);
+  if (target) await glideTo(target, true);
+  if (token !== seq || !card) return;
+  const v = visible(target);
+  setSpot(v.box, 0.45);
+  placeCard(v.box, true);
+  follow(false);
+  card.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+  busy = false;
+}
+
 /* ---------------- steps ---------------- */
 function fill(s, ctx) {
   const whoRow = s.who ? ctx.row(P(ctx, s.who)) : null;
@@ -268,7 +346,8 @@ function fill(s, ctx) {
   const n = real(), k = num(i), welcome = s.id === 'welcome';
   card.classList.remove('final');
   card.innerHTML = `<div class="who">${whoRow ? avatar(whoRow.emp.name) : volty('happy')}<div><div class="step">${welcome ? `Welcome · ${n} stops` : `Step ${k} of ${n} · ${esc(s.chapter)}`}</div><h2 class="h5" id="tourTitle">${esc(title)}</h2></div></div>
-    <p>${esc(text)}</p>${welcome && skipped ? `<p class="small muted">${skipped} ${skipped === 1 ? 'stop does' : 'stops do'} not fit the loaded data or the current settings and ${skipped === 1 ? 'is' : 'are'} skipped.</p>` : ''}<div class="why-tip" hidden>${esc(s.why)}</div>
+    ${s.concept ? `<div class="tconcept"><span>Course link</span>${esc(s.concept)}</div>` : ''}
+    <p>${esc(text)}</p>${s.demo ? `<button class="btn sm tour-demo" data-a="demo">▶ ${esc(s.demo.label)}</button><p class="tres" aria-live="polite" hidden></p>` : ''}${welcome && skipped ? `<p class="small muted">${skipped} ${skipped === 1 ? 'stop does' : 'stops do'} not fit the loaded data or the current settings and ${skipped === 1 ? 'is' : 'are'} skipped.</p>` : ''}<div class="why-tip" hidden>${esc(s.why)}</div>
     <button class="tour-return" type="button" hidden>↑ Back to the highlight</button>
     ${welcome ? '' : `<div class="tdots" aria-hidden="true">${steps.filter((x) => x.id !== 'welcome').map((_, j) => `<i class="${j === k - 1 ? 'on' : j < k - 1 ? 'done' : ''}"></i>`).join('')}</div>`}
     <div class="row between tour-btns"><div class="row" style="gap:6px">${welcome ? '' : '<button class="btn light sm" data-a="back" aria-label="Previous step">←</button>'}<button class="btn light sm" data-a="why" aria-expanded="false">Why?</button>${k > 1 ? '<button class="btn ghost sm" data-a="restart">↺ Start over</button>' : ''}</div>
@@ -279,6 +358,7 @@ function fill(s, ctx) {
 async function show(n) {
   const ctx = ctxRef;
   if (!card || !ctx) return;
+  undoDemo(false);
   const token = ++seq;
   const live = () => token === seq && !!card;
   busy = true;
@@ -367,7 +447,9 @@ function wire() {
   card.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => {
     if (busy) return;                                   // a double-click must not skip a step
     const a = b.dataset.a;
-    if (a === 'next') show(i + 1);
+    if (a === 'demo') runDemo();
+    else if (a === 'undo') { undoDemo(true); show(i); }
+    else if (a === 'next') show(i + 1);
     else if (a === 'back') show(Math.max(0, i - 1));
     else if (a === 'restart') show(steps[0]?.id === 'welcome' ? 1 : 0);
     else if (a === 'why') { const w = card.querySelector('.why-tip'); w.hidden = !w.hidden; b.setAttribute('aria-expanded', String(!w.hidden)); placeCard(box, true); }
@@ -383,7 +465,7 @@ export function startTour(ctx) {
   // a stop is skipped when its persona is not in the data, or when it tells a country-pool story and the Ranking
   // Engine pools India and China together
   const scope = ctx.rules.ranking.pool_scope === 'together' ? 'together' : 'country';
-  steps = STEPS.filter((s) => (!s.need || s.need.every((k) => P(ctx, k))) && (!s.scope || s.scope === scope));
+  steps = STEPS.filter((s) => (!s.need || s.need.every((k) => P(ctx, k))) && (!s.needRole || ctx.out.pools.some((p) => p.role_id === s.needRole)) && (!s.scope || s.scope === scope));
   skipped = STEPS.length - steps.length;
   const resume = card ? i : (i > 0 && i < steps.length ? i : 0);
   els();

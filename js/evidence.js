@@ -1,5 +1,6 @@
 // Methods in practice (Method Mixer, v0.6): for each appraisal method PRISM scores, what the research says, real
-// organisations that use it, real organisations that moved away from it (or its known limits), and how PRISM uses it.
+// organisations that use it, real organisations that moved away from it (or its known limits), and why PRISM uses it
+// (usedBy / notBy are the one-line versions shown in the overview; why is PRISM's reasoning; {org}, {pace} and {checkins} are filled in).
 // Every company example is a documented, public case with its source. Where PRISM does something no company is known
 // to do, it is listed in NOVEL with the reason we chose it.
 const S = {
@@ -57,7 +58,9 @@ export const EVIDENCE = {
       'Lincoln Electric rates every factory employee twice a year on output, quality, dependability and cooperation, alongside its piecework pay.',
     ],
     away: ['Limit: a checklist records whether something was done, not how well, so PRISM never uses it alone for knowledge or creative work.'],
-    prism: 'Plant and quality roles. The high-voltage safety gate is a checklist item that must be met before anything else counts.',
+    usedBy: 'IATF 16949 car plants (operator skill matrices and station sign-offs); Lincoln Electric\'s twice-yearly factory ratings',
+    notBy: 'Not used for knowledge or creative work: it records whether a step was done, not how well',
+    why: 'Plant and quality work is standardised and regulated. A plant working to a quality standard such as IATF 16949 (automotive) must already prove each operator\'s competence, so the same sign-offs become the appraisal and no extra form is needed. The high-voltage safety step is pass or fail, which is what a checklist does best.',
     sources: src('iatf', 'lincoln'),
   },
   bars: {
@@ -67,7 +70,9 @@ export const EVIDENCE = {
     ],
     uses: ['US police departments: 58 departments helped build and field-test BARS for patrol officers (Journal of Applied Psychology, 1976), and a 124-officer department later replaced its trait ratings with BARS built from a task analysis of patrol work.'],
     away: ['Limit: with no clear accuracy advantage (Kingstrom & Bass), the cost of building anchors for every role is hard to justify, so PRISM keeps BARS to roles judged on observable behaviour.'],
-    prism: 'Observable-behaviour roles such as Customer Support and Quality, where an example-anchored scale makes ratings consistent across sites.',
+    usedBy: 'US police departments for patrol officers (58 departments helped build it); first built with nurses (Smith & Kendall, 1963)',
+    notBy: 'Reviews found it no more accurate than simpler scales, and anchors are costly to build for every role',
+    why: 'Quality and support work is judged on behaviour you can watch. Tying each point of the scale to an example ("checks every weld against the sheet") helps a supervisor in Pune and one in Shenzhen mean the same thing by a 4. It is kept to those roles because its value is the job analysis behind it, not extra accuracy.',
     sources: src('bars', 'barsPolice'),
   },
   incident: {
@@ -77,7 +82,9 @@ export const EVIDENCE = {
       'The National Board of Medical Examiners has built its Part III examination on Flanagan\'s critical-incident model since 1960.',
     ],
     away: ['Limit: on its own it is a record, not a score, so incidents are hard to compare across people and PRISM uses it to support another method.'],
-    prism: 'Safety-critical roles: incidents feed the safety gate and the evidence for the review conversation.',
+    usedBy: 'US Army Air Forces aircrew (Flanagan, World War II); the National Board of Medical Examiners since 1960',
+    notBy: 'Not a score on its own: incidents are hard to compare across people',
+    why: 'It suits safety-critical, standardised work, where the rare moments that matter are forgotten by review time. Because it is a record rather than a score, PRISM blends it only where it beats checklists, BARS and KPIs for a role. The Job Lab also uses it to build job descriptions for safety work.',
     sources: src('flanagan', 'flanaganAps'),
   },
   ranking: {
@@ -95,14 +102,18 @@ export const EVIDENCE = {
       'Accenture ended rankings for about 330,000 people (announced 2015); GE replaced the annual rating with its PD@GE app (piloted 2014–15, company standard 2016).',
       'Infosys eased out its bell curve in 2015, and TCS dropped curve-fitting in 2016. Alibaba has reportedly made the 10% bottom quota optional.',
     ],
-    prism: 'Only in large, measurable, individual pools, for rewards only, never for exits, and only after the compliance gate. The three tests and the pool sizes are PRISM\'s own (see "What is new in PRISM").',
+    usedBy: 'GE\'s vitality curve (20/70/10); Huawei\'s A/B/C/D grades (about 10/40/45/5); Alibaba\'s 361',
+    notBy: 'Microsoft (2013), Accenture (2015), Infosys (2015), GE (2016) and TCS (2016) dropped it; Alibaba made its bottom-10% quota optional',
+    why: 'Comparing people is fair only where the work is individual and measurable and the group is large; the research also shows the gains fade after a few years. So PRISM ranks only pools that pass its three tests (large, measurable, individual), uses the tiers for rewards, and never for exits, which is where GE, Microsoft and Alibaba ran into trouble.',
     sources: src('cnbcGe', 'huawei', 'huawei2', 'ali', 'aliEnd', 'shrmMs', 'acn', 'ttGe', 'infySec', 'tcs', 'scullen'),
   },
   mbo: {
     research: ['Drucker named management by objectives in 1954. Rodgers & Hunter (1991) reviewed 70 studies: 68 showed productivity gains, and the gains were largest where top management was committed to it.'],
     uses: ['Intel and Hewlett-Packard both adopted MBO; at Intel it was called "iMBOs" before Andy Grove reshaped it into OKRs.'],
     away: ['Limit: objectives set once a year drift out of date in fast markets, which is why Grove turned Intel\'s MBO into OKRs reviewed every quarter.'],
-    prism: 'Senior roles with clear annual objectives, cascaded from the Strategy DNA.',
+    usedBy: 'Intel ("iMBOs") and Hewlett-Packard',
+    notBy: 'Intel turned it into quarterly OKRs because annual objectives went out of date',
+    why: 'Rodgers & Hunter found MBO raised productivity in 68 of 70 studies, most where top management backed it, so PRISM offers it to senior roles with stable annual objectives, cascaded from the Strategy DNA. A fast company pushes it down, as happened at Intel: annual objectives go stale, and the Balanced Scorecard and OKRs take its place.',
     sources: src('mbo', 'mboHp', 'okrIntel'),
   },
   kpi: {
@@ -112,7 +123,9 @@ export const EVIDENCE = {
       'Course slides: IndianOil pays production incentives of up to 15% of base pay against parameters set at the start of the year.',
     ],
     away: ['Wells Fargo dropped all product sales goals for retail bankers in 2016, after staff opened unauthorised accounts to hit them. It moved to team goals and customer outcomes.'],
-    prism: 'Measurable roles, weighted on a scorecard, always next to a "how" gate (fair selling, safety) so a target can\'t be hit the wrong way.',
+    usedBy: 'Infosys iCount (2016); IndianOil\'s production incentives of up to 15% of base pay (course slides)',
+    notBy: 'Wells Fargo dropped individual sales goals in 2016 after staff opened unauthorised accounts to hit them',
+    why: 'Specific, hard goals with feedback beat "do your best" (goal-setting research), so every role with clear numbers gets a weighted scorecard. Every KPI scorecard comes with a "how" gate (fair selling, safety) because Wells Fargo shows a target on its own can be hit the wrong way.',
     sources: src('goal', 'icount', 'course', 'wf'),
   },
   bsc: {
@@ -122,7 +135,9 @@ export const EVIDENCE = {
       'Infosys entered the Balanced Scorecard Hall of Fame in 2007 after more than six years of use.',
     ],
     away: ['Kaplan himself said firms should hesitate to tie the scorecard to pay before they are sure the measures are right.'],
-    prism: 'Managers and leaders: their scorecards balance results, customers, process and people (including "leaders built").',
+    usedBy: 'Mobil\'s US Marketing & Refining (1992–98); Cigna Property & Casualty; Infosys (Balanced Scorecard Hall of Fame, 2007)',
+    notBy: 'Kaplan warned against tying it to pay before the measures are proven',
+    why: 'A manager\'s job covers money, customers, process and people, and a single KPI would miss three of them. Mobil and Infosys used the scorecard to link strategy to daily work, so PRISM builds managers\' scorecards from the Strategy DNA, with "leaders built" in the people quadrant. In line with Kaplan, it feeds the rating, not a separate bonus formula.',
     sources: src('bscIvey', 'bscInfy', 'bscCfo'),
   },
   okr: {
@@ -132,7 +147,9 @@ export const EVIDENCE = {
       'Adobe\'s Check-in uses quarterly "goals and expectations", its own form of OKRs.',
     ],
     away: ['Many companies adopt OKRs and then abandon them. Doerr\'s own advice is that OKRs should not be tied to bonuses.'],
-    prism: 'Uncertain, creative work (R&D, stretch roles): 0.7 counts as success, as at Google, and an OKR score is never read as a failed target.',
+    usedBy: 'Intel (Grove, 1970s); Google (0.6–0.7 is the "sweet spot"); Adobe\'s quarterly goals',
+    notBy: 'Many firms adopt OKRs and then drop them; Doerr advises against tying them to bonuses',
+    why: 'Battery R&D and software work is uncertain, so a stretch goal missed at 70% can still be excellent work. OKRs let those teams aim high, and PRISM scores 0.7 as 3.5, above "meets expectations", so a stretch goal never turns into a pay penalty. OKR scoring switches on only when Strategy DNA innovation is 7 or more.',
     sources: src('okrIntel', 'rework', 'adobeOkr', 'okrFail', 'okrBonus'),
   },
   r360: {
@@ -145,7 +162,9 @@ export const EVIDENCE = {
       'Alibaba\'s promotion system weighs performance, values, manager reviews and peer feedback.',
     ],
     away: ['Limit: Smither and colleagues advise practitioners not to expect large, widespread improvement from multi-source feedback alone.'],
-    prism: 'Behaviours and leadership, anonymous, developmental first. In PRISM 360° shapes the behaviour score but never ranks anyone on its own.',
+    usedBy: 'National Stock Exchange of India (built into its 360° with group performance, course slides); Alibaba\'s promotions (peer feedback)',
+    notBy: 'Smither: gains are usually small; Kluger & DeNisi: over a third of feedback interventions made performance worse',
+    why: 'Managers and team-based roles are seen best by the people who work with them, not only by their boss. Because the average gain is small and badly handled feedback backfires, PRISM keeps 360° anonymous and developmental first, and it never ranks anyone on its own.',
     sources: src('smither', 'kluger', 'course', 'aliEsg'),
   },
   checkins: {
@@ -155,21 +174,27 @@ export const EVIDENCE = {
       'GE (PD@GE, piloted from 2014), Accenture (2015), Deloitte (2015); in India, Infosys moved to continuous feedback and TCS to more regular appraisals.',
     ],
     away: ['The CEB finding above is the main caution: removing the rating without training managers made things worse.'],
-    prism: 'Fast-moving roles. The rhythm comes from Strategy DNA pace (monthly at pace 9), and PRISM keeps a rating at the end, as CEB advises.',
+    usedBy: 'Adobe (from 2012: about 80,000 manager hours a year saved, voluntary exits down about 30%); GE, Accenture, Deloitte; Infosys and TCS',
+    notBy: 'CEB (2016): where ratings were simply removed, performance fell about 10%',
+    why: '{org} runs at pace {pace}, so a once-a-year talk cannot keep up; Strategy DNA sets {checkins} check-ins. Adobe shows the gain. CEB shows the risk of dropping ratings, so PRISM keeps both: frequent check-ins and a rating at the end.',
     sources: src('adobe', 'adobeCmi', 'ttGe', 'acn', 'infySec', 'tcs', 'ceb'),
   },
   dashboard: {
     research: ['Gamification turns progress into points, badges and leaderboards. Critics cited in The Washington Post\'s report warn that games which seem fun can be used to push overworked staff harder.'],
     uses: ['Amazon piloted warehouse games (MissionRacer, PicksInSpace, Dragon Duel) at one site in 2017 and ran them in five US and UK warehouses by 2019. Play is optional and leaderboards are anonymous.'],
     away: ['Pay or discipline tied to a live leaderboard is where the criticism concentrates, so it stays a motivator, not an appraisal.'],
-    prism: 'High-volume measurable work (Sales, Support). It shows progress only and never feeds the rating, so the gates stay in charge.',
+    usedBy: 'Amazon\'s warehouse games (one site in 2017, five US and UK warehouses by 2019; optional, anonymous leaderboards)',
+    notBy: 'Criticised where a board is used to push overworked staff; pay or discipline tied to a live board is the danger',
+    why: 'Sales, support and field service do many small, countable tasks, and seeing progress during the day helps. PRISM shows the board for motivation only. It never feeds the rating or pay, so it cannot become a pressure tool.',
     sources: src('amazon', 'hustle'),
   },
   acr: {
     research: ['India\'s Supreme Court held in Dev Dutt v. Union of India (2008), later confirmed by a larger bench in Sukhdev Singh (2013), that every entry in a public servant\'s confidential report must be shown to them.'],
     uses: ['Indian government services: the Annual Confidential Report became the Annual Performance Appraisal Report (APAR), disclosed to the officer from the 2008-09 reporting period (DoPT, May 2009).'],
     away: ['Limit: secrecy. The courts required disclosure because an entry the officer never sees cannot be answered or improved on.'],
-    prism: 'Shown only for public-sector organisations, as a baseline that PRISM makes transparent.',
+    usedBy: 'Indian government services (ACR, now APAR)',
+    notBy: 'Secret reports ended: Dev Dutt (2008) requires every entry to be shown to the officer',
+    why: 'Shown only for public-sector organisations, as the system they already have, made transparent as the courts require.',
     sources: src('devdutt', 'dopt'),
   },
 };

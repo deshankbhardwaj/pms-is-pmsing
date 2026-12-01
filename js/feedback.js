@@ -319,9 +319,9 @@ export function feedbackHtml(ctx, r) {
     <div class="grid g2 mt">
       <div class="card" id="fbCriticism"><h2 class="s">Delivering criticism</h2>
         <ol class="rules">${CRITICISM.map(([t, why], i) => `<li><b>${esc(t)}</b><p>${esc(why)}${i === 2 ? ` <span class="${s.fewCheckins ? 'bad-t' : 'ok-t'}">${esc(first)}: ${s.cis.length} of ${s.expected} check-ins.</span>` : ''}${i === 4 && flags.length ? ' <span class="bad-t">Your ratings carry a flag (see above).</span>' : ''}</p></li>`).join('')}</ol>
-        <h3 class="h4 mt2"><label for="critText">Try the sentence you plan to say</label></h3>
+        <div id="critTry"><h3 class="h4 mt2"><label for="critText">Try the sentence you plan to say</label></h3>
         <textarea class="inp crit" id="critText" rows="3">${esc(draft)}</textarea>
-        <ul class="critcheck mt" id="critCheck" aria-live="polite"></ul></div>
+        <ul class="critcheck mt" id="critCheck" aria-live="polite"></ul></div></div>
       <div class="card" id="fbResearch"><h2 class="s">What the research says</h2>
         <ul class="research">
           <li><b>People want corrective feedback.</b> In Zenger & Folkman's 2014 survey (about 2,700 people, reported in HBR), 57% preferred corrective feedback to praise, 72% said their performance would improve if their manager gave it, and 92% agreed that negative feedback, delivered appropriately, improves performance.</li>
