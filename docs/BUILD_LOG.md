@@ -262,3 +262,38 @@ All 10 existing dropdowns (the top-bar persona jump, Country Lens person and rol
 3. Ranking Engine layout as above; `ranking.pool_scope` rule.
 4. `rewards.min_rating_for_bonus` rule and its control.
 5. Results export columns `pool`, `pool_rank`, `pool_size` with filters.
+
+
+---
+
+## 2026-12-01 · Methods in practice, and the professor's R&R, review-meeting and EI decks (spec: v0.5)
+
+**Asked:** add a section to the methods: the studies and industry examples, who uses each method and who does not. Examples should be real; anything novel should say so and say why it was chosen. Then apply the professor's Rewards & Recognition deck (which also holds the Performance Review Meetings slides) and the Emotional Intelligence deck.
+
+### What changed
+- **Method Mixer · Methods in practice** (new `js/evidence.js`, read by `js/modules/methods.js`). One chip per method in the blend (12), showing its weight. Each method has three columns: what the research says, who uses it, and who moved away or where it fails, then one line on how PRISM uses it and linked sources. Examples are all real and sourced: GE's vitality curve and its end, Microsoft 2013, Accenture 2015, Infosys and TCS (2016), Alibaba 361, Huawei, Adobe Check-in, CEB 2016, Rodgers & Hunter on MBO, Intel and Google on OKRs, Mobil and Infosys on the balanced scorecard, Smither on 360, Kluger & DeNisi, BARS and critical incidents, IATF 16949, Lincoln Electric, Wells Fargo 2016, and India's ACR to APAR change. The old "traditional / contemporary toolkit" cards were folded in.
+- **What PRISM made up** (same screen): 8 novel choices, each with what is real underneath and why PRISM chose it (the trait-based blend, the 20/30 pool sizes, tiers for rewards only, the Built-70 shield, gates that cap the rating, Strategy DNA sliders, the learning-wallet formula, gainsharing split by attendance).
+- **Rewards, from the R&R deck:**
+  - *Pay for performance at three levels* (individual, group, organisational): where each PRISM component sits, with this year's numbers (commission ₹44,32,500 + ¥468,600; kicker paid to 12 and withheld from 2; 1 of 3 Assembly lines shares a ₹51,617 pool) and the deck's company examples.
+  - *Social loafing check* on the selected Assembly line: the deck's remedies (group goal, rewards by individual effort, accountability, peer evaluation, team size) checked against the data.
+  - *Why pay for performance fails, and PRISM's guard* (Hollis & Yakhou 2008; Pearson et al. 2008; the deck's remedial points).
+  - *Recognition programmes*: the deck's Indian company examples (Honeywell India, IBM, Dabur, HPCL, JSPL, Schneider Electric India, NTPC, Maruti Suzuki, Tata Motors) against what PRISM runs, including a live "Line of the month" (Kiran Bose's line, Pune, 104.2% of standard). A fairness check: 112 of 252 people (44%) got a kudo; the top 10% of recipients got 23% of the points.
+  - *Does money alone motivate?* Herzberg, Maslow, Hackman & Oldham, where intrinsic motivation matters, and the course's performance formula.
+- **Review & Delivery · Feedback conversation, from the review-meeting slides and the EI deck:**
+  - *Which appraisal interview this is*: Dessler's four types with counts (44 satisfactory-promotable, 148 satisfactory-not promotable, 60 unsatisfactory-correctable); the person's type is computed from rating, gates and the nine-box. "Uncorrectable" is never set from data. Below it: preparation (notice, length, privacy, documents) and the four conduct guidelines, each with this person's facts.
+  - *Development plan*: the deck's template filled from the data (key objectives, core competencies, gaps, how to close them, target date, R/Y/G status that cycles on click, Copy). For unsatisfactory people, the four elements of a formal written warning, each checked against the data.
+  - *Use the talk to build engagement*: Dessler's eight findings applied to the person.
+  - *Jason and Susan* worked example (paraphrased) inside the defensive card, tagged with the EI dimension each move shows.
+  - *Emotional intelligence in the review*: Salovey & Mayer and Goleman; the four dimensions with the manager's own data (their team's 360 against their self-rating, coaching sessions logged); the case for and against EI; how to build it.
+  - Research card: Gallup 2024 (14% of Indian employees thriving, 86% struggling or suffering, 32% engaged against 23% globally; 17% thriving in Gallup's 2026 India data).
+- **About & Method:** 4 glossary terms and 9 references added (Gallup, Goleman, Hackman & Oldham, Herzberg, Kravitz & Martin on Ringelmann, Maslow, Pearson et al., Salovey & Mayer, the course slides); Hollis & Yakhou and Katz are marked ⚠️ until the full references are confirmed.
+
+### How it was checked
+- New `course_test.py` at 1440 and 390: 12 method chips switch content with sources; 8 novel tiles; three P4P levels with live numbers; the loafing check follows the selected line; 4 failure guards; 8 recognition programmes; the fairness arithmetic; 4 interview types whose counts add to 252, with Karan correctly unsatisfactory-correctable; prepare + 4 guidelines; the warning's 4 elements, absent for a satisfactory person; 8 engagement points; 4 EI dimensions; the plan status cycles; no NaN, overflow or page errors.
+- 40 random people checked on the feedback tab: no empty or undefined text.
+- UI, data, layout, smoke, feedback, tour, dropdown and pools suites all pass. axe-core finds nothing new (at 390 px the existing sidebar skip-link note remains).
+
+### Differences from v0.5 (to fold into v0.6)
+6. Method Mixer: "Methods in practice" and "What PRISM made up" replace the toolkit cards (`js/evidence.js`).
+7. Rewards: P4P levels, social loafing check, failure guards, recognition programmes, motivation card.
+8. Feedback tab: interview type, development plan and written warning, engagement guide, Jason and Susan, EI card.

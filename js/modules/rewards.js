@@ -17,6 +17,62 @@ function meritGrid(ctx, country) {
   return { get, max: Math.max(...rows.map((p) => n(p.merit_pct) || 0), 1), any: rows.length > 0 };
 }
 
+// The course's pay-for-performance framework (individual · group · organisational), applied to the loaded data.
+function p4pCard(ctx, d) {
+  const col = (title, sub, prism, live, real) => `<div class="p4p-col"><h3 class="h4">${title}</h3><p class="small muted">${sub}</p>
+    <p class="p4p-prism"><b>In PRISM:</b> ${prism}</p>${live ? `<p class="p4p-live">${live}</p>` : ''}<p class="small"><span class="lab">Real examples</span>${real}</p></div>`;
+  const money = (o) => Object.entries(o).map(([c, v]) => UI.money(v, c)).join(' + ') || '—';
+  const l = d.selLine;
+  const loaf = l ? [
+    ['Group goal', true, `standard output for the line (${l.g.avgOutputPct}% this year)`],
+    ['Rewards follow individual effort', true, 'the pool is split by each person\'s attendance'],
+    ['Individual accountability', true, 'everyone keeps their own rating, gates and check-ins'],
+    ['Peer evaluation', d.peer360, d.peer360 ? '360° includes peer ratings' : 'no peer ratings in the data'],
+    ['Team size', null, `${l.n} people on this line. The course advises breaking large groups into smaller teams; the plant is already split into ${d.lines.length} line${d.lines.length === 1 ? '' : 's'}.`],
+  ] : [];
+  return `<div class="card mt" id="p4pCard"><h2 class="s">Pay for performance at three levels</h2>
+    <p class="why">The course groups pay for performance into individual, group and organisational plans. Here is where each part of PRISM's rewards sits, with this year's numbers.</p>
+    <div class="p4p mt">
+      ${col('Individual', 'Piece rate, commission and individual bonus', `sales commission per unit, a kicker for the top ${d.S.kicker_top_pct ?? 20}% who passed the fair-selling gate, and the annual bonus by rating.`, `Commission this year: <b>${money(d.comm)}</b> · kicker paid to ${d.kick} · withheld from ${d.withheld} after a failed gate.`, 'Insurance sales: commission plus target-linked prizes such as motorcycles or trips (course slides). Lincoln Electric: piecework since 1915 and a merit bonus since 1934.')}
+      ${col('Group', 'Gainsharing and team incentives', `plant gainsharing, which pays only when the line beats standard (Katz's "pay with group threshold"), split by attendance rather than equally.`, d.lines.length ? `${d.paying.length} of ${d.lines.length} Assembly lines share a pool this year: <b>${money(d.gainTotal)}</b>.` : '', 'Scanlon plan (1938). IndianOil production incentives up to 15% of base pay; Tata Motors quality-linked pay for teams; IL&FS paid its best team the same share of salary each (course slides).')}
+      ${col('Organisational', 'Profit sharing, ESOPs, revenue-linked pay', `the company factor (${d.cf}) scales every annual bonus to the business result. ${esc(d.org)} uses no profit sharing or ESOP in this sample: in a price war the company factor is the organisational lever.`, '', 'Lincoln Electric shares a profit pool by individual merit; IBM lets employees buy shares at a discount (course slides).')}
+    </div>
+    ${l ? `<h3 class="h4 mt2">Social loafing check · ${esc(l.name)}'s line</h3><p class="why">Ringelmann's rope pull: the bigger the group, the less each person pulls. The course's remedies, checked against this line:</p>
+      <ul class="loaf mt">${loaf.map(([t, ok, why]) => `<li class="${ok === null ? 'info' : ok ? 'ok' : 'no'}"><b>${ok === null ? '•' : ok ? '✓' : '!'} ${esc(t)}</b> <span>${esc(why)}</span></li>`).join('')}</ul>` : ''}
+    <h3 class="h4 mt2">Why pay for performance fails, and PRISM's guard</h3>
+    <ul class="fails mt">
+      <li><b>Gaming the system</b> (Hollis & Yakhou, 2008: pay plans that pushed unethical choices). <span>Guard: fair-selling and safety gates. ${d.gateFails} ${d.gateFails === 1 ? 'person' : 'people'} lost the top tier or kicker this year.</span></li>
+      <li><b>Pay alone may not change quality</b> (Pearson et al., 2008: pay for performance in healthcare had no measurable effect on care). <span>Guard: pay is paired with training (TNA) and a learning wallet, not used on its own.</span></li>
+      <li><b>Out of line with strategy and other HR practices</b> (course remedial points). <span>Guard: Strategy DNA sets the tiers, gainsharing share and budget rules.</span></li>
+      <li><b>Not monitored</b> (course remedial points). <span>Guard: the budget guard, the bias detector and the "who gets a bonus" control above.</span></li>
+    </ul></div>`;
+}
+function recCards(ctx, d) {
+  const prog = [
+    ['Peer recognition', 'Honeywell India\'s Bravo award; IBM Blue Points', true, `the kudos wall: ${d.kudos} kudos this year`],
+    ['Team award', 'Honeywell India\'s Line of the Month; Dabur\'s Trailblazer Team Award', !!d.best, d.best ? `Line of the month: ${esc(d.best.name)}'s line (${esc(d.best.site)}) at ${d.best.g.avgOutputPct}% of standard` : 'no team output data'],
+    ['Safety award', 'HPCL\'s award for accident-free refineries', true, `"Safety Streak 100 days" badge: ${d.badges['Safety Streak 100 days'] || 0} given`],
+    ['Quality award', 'JSPL\'s Best Quality Circle Award', true, `"Kaizen Champion" badge: ${d.badges['Kaizen Champion'] || 0} given`],
+    ['Individual excellence', 'Schneider Electric India\'s "People Who Made the Difference"; HPCL Outstanding Achievers; NTPC PEARL', true, `Club trip for the top sales performers who passed the gate: ${d.club}`],
+    ['Low-cost tokens', 'Maruti Suzuki thank-you notes; JSPL vouchers and certificates', true, 'every kudo carries a thank-you message'],
+    ['Development rewards', 'NTPC rewards higher qualifications; HPCL sponsors study at IIMs', ctx.state.toggles.wallet, ctx.state.toggles.wallet ? 'the learning wallet in total rewards' : 'learning wallet switched off in the Leadership Forge'],
+    ['Attendance award', 'Tata Motors\' Good Attendance Award (265+ days a year)', false, 'not used: attendance already weights the gainsharing split'],
+  ];
+  return `<div class="grid g2 mt">
+    <div class="card" id="recProg"><h2 class="s">Recognition programmes</h2><p class="why">The course's examples from Indian companies, and what PRISM runs.</p>
+      <ul class="progs mt">${prog.map(([t, ex, on, here]) => `<li class="${on ? 'on' : ''}"><div><b>${esc(t)}</b><small>${esc(ex)}</small></div><span>${on ? '✓' : '—'} ${here}</span></li>`).join('')}</ul>
+      <p class="why mt">Formal programmes such as a letter of appreciation, employee of the month, service awards or a day with the CEO sit on the HR calendar, outside the scoring.</p>
+      <p class="small mt"><b>Fairness check.</b> Recognition helps only if it is seen as fair; seen as political, it does more harm than good (course slides). This year ${d.recipients} of ${d.headcount} people (${d.reachPct}%) received at least one kudo, and the top 10% of recipients got ${d.topShare}% of the points.</p></div>
+    <div class="card" id="motive"><h2 class="s">Does money alone motivate?</h2>
+      <ul class="research mt">
+        <li><b>Herzberg's two factors.</b> Pay and working conditions prevent dissatisfaction; achievement, recognition, responsibility and growth create satisfaction. So every cash reward in PRISM sits next to recognition and development in the total-rewards wheel.</li>
+        <li><b>Maslow's hierarchy.</b> Once basic and security needs are met, belonging, esteem and growth take over. Pay covers the first; kudos, stretch roles and the passport cover the rest.</li>
+        <li><b>Job characteristics model (Hackman & Oldham, 1976).</b> Skill variety, task identity and significance make work meaningful, autonomy brings responsibility, and feedback brings knowledge of results. PRISM's check-ins are the feedback; OKRs give R&D its autonomy.</li>
+        <li><b>Where intrinsic motivation matters most.</b> R&D, creative work, ill-defined or risky jobs and work where "flow" is expected (course slides). PRISM gives Battery R&D and Software OKRs and recognition, never commission or ranking.</li>
+        <li><b>Performance = ability × motivation × support.</b> The course's formula: abilities, effort, leadership and team support, culture and strategy all multiply. A zero in any one is not fixed by money.</li>
+      </ul></div></div>`;
+}
+
 export default {
   nextNote: 'Rewards paid. Now build the people',
   render(ctx) {
@@ -53,6 +109,25 @@ export default {
     const rnd = ctx.rules.rewards.rnd;
     const S = ctx.rules.rewards.sales;
     const lens = ctx.state.lens;
+    const comm = {}; let kick = 0, withheld = 0;
+    for (const x of withRw) for (const ex of x.rewards.extras) {
+      if (ex.name === 'Sales commission' && ex.amount) comm[x.rewards.currency] = (comm[x.rewards.currency] || 0) + ex.amount;
+      if (ex.name === 'Top-20% kicker') { if (ex.amount) kick++; else if (ex.amount === 0) withheld++; }
+    }
+    const lines = asmMgrs.map((m) => { const t = ctx.out.employees.filter((x) => x.emp.role_id === 'ASM' && x.emp.manager_id === m); return { m, g: ctx.out.gainsharing[m], n: t.length, name: ctx.idx.emp.get(m)?.name || m, site: ctx.idx.emp.get(m)?.site || '', cur: t[0]?.emp.currency }; });
+    const gainTotal = {}; for (const l of lines) if (l.g.pool > 0 && l.cur) gainTotal[l.cur] = (gainTotal[l.cur] || 0) + l.g.pool;
+    const recipients = Object.keys(pts).length, ptsSorted = Object.values(pts).sort((a2, b2) => b2 - a2), ptsTotal = ptsSorted.reduce((a2, b2) => a2 + b2, 0);
+    const p4p = {
+      S, cf, org: ctx.out.org.org_name || 'This organisation', comm, kick, withheld, lines, paying: lines.filter((l) => l.g.pool > 0), gainTotal,
+      selLine: lines.find((l) => l.m === gm) || null, peer360: (ctx.data.Feedback_360 || []).some((f) => f.relationship === 'peer'),
+      gateFails: withRw.filter((x) => x.result.gates.some((gg) => gg.passed === false)).length,
+    };
+    const recD = {
+      kudos: rec.length, badges, best: [...lines].sort((a2, b2) => b2.g.avgOutputPct - a2.g.avgOutputPct)[0] || null,
+      club: ctx.out.employees.filter((x) => x.clubTrip).map((x) => esc(x.emp.name)).join(', ') || 'none this year',
+      recipients, headcount: ctx.out.employees.length, reachPct: Math.round((100 * recipients) / Math.max(1, ctx.out.employees.length)),
+      topShare: ptsTotal ? Math.round((100 * ptsSorted.slice(0, Math.max(1, Math.ceil(recipients / 10))).reduce((a2, b2) => a2 + b2, 0)) / ptsTotal) : 0,
+    };
     const planner = [
       ['Merit increase', 'Base pay', { IN: cfg.increment_effective?.IN, CN: cfg.increment_effective?.CN }, 'Private letter · cash', 'Manager proposes, calibration approves'],
       ['Annual bonus', 'Variable pay', { IN: 'With the April increment cycle', CN: 'Before Spring Festival (13th-month style)' }, 'Private · cash', bud.IN?.strict ? 'Formula; strict budget guard rescales to the pool' : 'Formula; budget guard warns'],
@@ -106,6 +181,7 @@ export default {
             <div class="small muted">Club trip: ${s.rows.filter((x) => x.clubTrip).map((x) => esc(x.emp.name)).join(', ') || '—'} · Gate failures: ${s.rows.filter((x) => x.result.gates.some((gg) => gg.passed === false)).length} (no top tier, no kicker)</div></div>`).join('')
             + `<p class="why mt">Commission ${UI.money(S.commission_per_unit.IN, 'INR')} / unit in India, ${UI.money(S.commission_per_unit.CN, 'CNY')} in China. The top ${S.kicker_top_pct ?? 20}% of each ranked pool who passed the fair-selling gate get a ${S.top_tier_kicker_pct_of_commission}% kicker. ${esc(S.festive_contest.IN)} · ${esc(S.festive_contest.CN)}.</p>` : '<p class="why mt">No sales roles in the loaded data.</p>'}</div>
       </div>
+      ${p4pCard(ctx, p4p)}
       <div class="card mt"><h2 class="s">Total rewards for ${esc(e.name)} ${UI.code(c)}: ${UI.money(rw.totalRewards, cur)} a year</h2><div class="wheel">
         ${[['💵 Pay', `Base ${UI.money(rw.base, cur)}; merit +${rw.meritPct}%`], ['🎯 Variable', `Bonus ${UI.money(rw.bonus, cur)}${rw.extras.filter((x) => x.amount).map((x) => ` · ${esc(x.name)} ${UI.money(x.amount, cur)}`).join('')}`], ['🛡 Benefits', esc(cfg.mandatory_pay?.[c])], ['🏅 Recognition', `${pts[e.emp_id] || 0} kudos points this year`], ['🌱 Development', ctx.state.toggles.wallet ? `Learning wallet ${UI.money(rw.learningWallet, cur)} (${esc(rw.walletDetail || '')}); stretch roles; passport stamps (${r.helix.built}/7)` : 'Learning wallet switched off in the Leadership Forge'], ['⏱ Work-life', esc(cfg.hours_guardrail?.[c])]].map(([h, t]) => `<div><b>${h}</b>${t}</div>`).join('')}</div>
         <p class="why mt">Total = base pay + variable pay + learning wallet. Statutory benefits are listed but not priced.</p></div>
@@ -115,7 +191,8 @@ export default {
       <div class="grid g21 mt"><div class="card"><div class="row between"><h2 class="s" style="margin:0">Recognition wall</h2><button class="btn sm" id="kudoBtn">+ Send kudos</button></div>
           <div class="kudos mt" id="kudos">${rec.slice(0, 9).map((k) => `<div class="kudo"><span class="badge">${esc(k.badge)}</span><b>${esc(ctx.idx.emp.get(k.to_emp_id)?.name || k.to_emp_id)}</b><span class="muted">from ${esc(ctx.idx.emp.get(k.from_emp_id)?.name || k.from_emp_id)} · ${esc(k.date)} · +${esc(k.points)}</span></div>`).join('') || '<p class="why">No recognition rows in the loaded data.</p>'}</div></div>
         <div class="card"><h2 class="h4">Most recognised</h2>${leaders.map(([id, p]) => `<div class="li"${ctx.row(id) ? ` data-person="${esc(id)}"` : ''} style="margin-bottom:6px">${UI.avatar(ctx.idx.emp.get(id)?.name || id)}<div class="grow"><b>${esc(ctx.idx.emp.get(id)?.name || id)}</b><small>${esc(ctx.row(id)?.title || '')}</small></div><b>${p}</b></div>`).join('') || '<p class="why">—</p>'}
-          <h2 class="h4 mt">Badges given</h2><div class="chips">${Object.entries(badges).map(([b, k]) => `<span class="tag">${esc(b)} × ${k}</span>`).join('')}</div></div></div>`;
+          <h2 class="h4 mt">Badges given</h2><div class="chips">${Object.entries(badges).map(([b, k]) => `<span class="tag">${esc(b)} × ${k}</span>`).join('')}</div></div></div>
+      ${recCards(ctx, recD)}`;
   },
   mount(root, ctx) {
     const who = root.querySelector('#rewWho');

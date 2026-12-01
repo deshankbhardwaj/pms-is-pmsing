@@ -1,16 +1,42 @@
 // M4 Method Mixer: traditional ↔ contemporary blend per role, shown as an audio-mixer board.
 import * as UI from '../ui.js';
 import { gauge } from '../charts.js';
+import { EVIDENCE, NOVEL } from '../evidence.js';
 const { esc, gsap, RM } = UI;
+const srcLinks = (list) => list.map(([t, u]) => (u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t))).join(' · ');
 const DIM = { M: 'measurability', I: 'interdependence', S: 'standardisation', N: 'innovation', D: 'digital access', L: 'seniority', R: 'regulatory criticality', T: 'talent supply', K: 'company pace' };
-const TRAD_LIST = ['Graphic rating scale', 'Ranking / paired comparison', 'Forced distribution', 'Checklist', 'Critical incident', 'Essay', 'BARS', 'MBO', 'Confidential report (ACR/APAR)'];
-const CONT_LIST = ['KPI scorecard', 'Balanced Scorecard', 'OKRs', '360° feedback', 'Continuous check-ins', 'Gamified real-time dashboards', 'Competency / skills assessment', 'People analytics'];
 
 const poolOf = (ctx, rid) => ctx.out.pools.find((p) => p.role_id === rid && p.homeCountry === 'IN') || ctx.out.pools.find((p) => p.role_id === rid);
 const channels = (ctx) => {
   const ms = ctx.rules.methods.methods.filter((m) => !m.public_sector_only || ctx.out.org.sector === 'public');
   return [...ms.filter((m) => m.family === 'traditional'), ...ms.filter((m) => m.family === 'contemporary')];
 };
+
+// Methods in practice: one method at a time (research, who uses it, who moved away, PRISM's use), then what is new.
+function practice(ctx, pool) {
+  const all = ctx.rules.methods.methods.filter((m) => EVIDENCE[m.id]);
+  const inBlend = Object.fromEntries(pool.methods.items.map((i) => [i.id, i.pct]));
+  const want = ctx.sel('mixMethod', pool.methods.items[0]?.id);
+  const m = all.find((x) => x.id === want) || all[0];
+  ctx.state.sel.mixMethod = m.id;
+  const ev = EVIDENCE[m.id];
+  const chip = (x) => `<button class="chipbtn${x.id === m.id ? ' on' : ''}" data-mip="${esc(x.id)}" aria-pressed="${x.id === m.id}">${esc(x.name)}${inBlend[x.id] ? ` <b>${inBlend[x.id]}%</b>` : ''}</button>`;
+  const fam = (f) => all.filter((x) => x.family === f).map(chip).join('');
+  const list = (xs) => `<ul class="mip-list">${xs.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  return `
+    <div class="card mt" id="mipCard"><div class="row between"><h2 class="h4" style="margin:0">Methods in practice · research, who uses them, who moved away</h2><span class="small muted">Documented cases with sources. Percentages show this role's blend.</span></div>
+      <div class="mip-pick mt" role="group" aria-label="Choose a method"><span class="mip-fam t">Traditional</span>${fam('traditional')}<span class="mip-fam c">Contemporary</span>${fam('contemporary')}</div>
+      <div class="mip-body mt" id="mipBody">
+        <div class="row mip-head"><h3 class="h4" style="margin:0">${esc(m.name)}</h3><span class="tag ${m.family === 'traditional' ? 'warn' : 'info'}">${esc(m.family)}</span>${m.public_sector_only ? '<span class="tag">public sector only</span>' : ''}${inBlend[m.id] ? `<span class="tag purple">${inBlend[m.id]}% of ${esc(ctx.idx.role.get(ctx.state.sel.mixRole)?.title || 'this role')}'s blend</span>` : ''}</div>
+        <div class="mip-cols mt"><div><h4>What the research says</h4>${list(ev.research)}</div><div><h4>Who uses it</h4>${list(ev.uses)}</div><div><h4>Who moved away, or its limits</h4>${list(ev.away)}</div></div>
+        <p class="mip-prism mt"><b>In PRISM:</b> ${esc(ev.prism)}</p>
+        <p class="small muted mt mip-src">Sources: ${srcLinks(ev.sources)}</p>
+      </div>
+      <p class="why mt">Also in the textbooks, and folded into the methods above: the graphic rating scale (the 1–5 scale under every method), the essay (the review notes), paired comparison (inside Ranking), competency assessment (360° and BARS) and people analytics (the engine itself).</p></div>
+    <div class="card mt" id="novelCard"><h2 class="h4">What is new in PRISM, and why we chose it</h2>
+      <p class="why">No company is documented as doing these exactly as PRISM does. Each one starts from a real practice or finding, named below, and the reason we changed it.</p>
+      <div class="novel mt">${NOVEL.map((n) => `<div class="nv"><div class="row between"><b>${esc(n.what)}</b><span class="tag purple">New in PRISM</span></div><p><span class="lab">Real-world basis</span>${esc(n.real)}</p><p><span class="lab">Why we chose it</span>${esc(n.why)}</p><p class="small muted">${srcLinks(n.sources)}</p></div>`).join('')}</div></div>`;
+}
 
 export default {
   dark: true,
@@ -49,15 +75,13 @@ export default {
       <div class="card mt"><h2 class="h4">Every role at a glance</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Role</th><th scope="col">Blend</th><th scope="col">Top three</th><th scope="col" style="width:30%">Traditional ↔ contemporary</th></tr></thead><tbody>
         ${rows.map((r) => `<tr class="click" data-role="${esc(r.id)}"><td><b>${esc(r.role.title)}</b></td><td><span class="tag ${r.p.methods.label === 'Contemporary' ? 'info' : r.p.methods.label === 'Hybrid' ? 'purple' : 'warn'}">${esc(r.p.methods.label)}</span></td><td class="small">${r.p.methods.items.map((i) => `${esc(i.name)} ${i.pct}`).join(' · ')}</td><td><div class="tc-bar" role="img" aria-label="${r.p.methods.traditionalPct}% traditional"><i style="width:${r.p.methods.traditionalPct}%"></i></div></td></tr>`).join('')}
       </tbody></table></div></div>
-      <div class="grid g2 mt">
-        <div class="card"><h2 class="h4">Traditional toolkit</h2><div class="chips">${TRAD_LIST.map((t) => `<span class="tag warn">${esc(t)}</span>`).join('')}</div><p class="why mt">Strong where work is standardised and safety-critical: clear, defensible, easy to audit. Weak where work is new, collaborative or fast-changing.</p></div>
-        <div class="card"><h2 class="h4">Contemporary toolkit</h2><div class="chips">${CONT_LIST.map((t) => `<span class="tag info">${esc(t)}</span>`).join('')}</div><p class="why mt">Strong where work is uncertain, digital and team-based: frequent, forward-looking, multi-source. Needs data and manager skill to work.</p></div>
-      </div>`;
+      ${practice(ctx, pool)}`;
   },
   mount(root, ctx) {
     const rid = ctx.state.sel.mixRole;
     if (!rid || !root.querySelector('#channels')) return;
     root.querySelectorAll('[data-role]').forEach((b) => b.addEventListener('click', () => ctx.setSel('mixRole', b.dataset.role)));
+    root.querySelectorAll('[data-mip]').forEach((b) => b.addEventListener('click', () => ctx.setSel('mixMethod', b.dataset.mip)));
     const pool = poolOf(ctx, rid);
     const pct = Object.fromEntries(pool.methods.items.map((i) => [i.id, i.pct]));
     const prev = ctx.state.mixPrev || {};

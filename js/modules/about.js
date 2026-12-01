@@ -25,6 +25,8 @@ const GLOSS = [
   ['Compa-ratio', 'Pay divided by the midpoint of the pay range.'], ['9-box', 'Performance × potential grid used to choose a development track.'],
   ['TNA', 'Training needs analysis at organisation, task and person level.'], ['70-20-10', 'Development mix: experience, exposure (coaching), education.'],
   ['Gainsharing', 'A team shares part of the savings when it beats standard.'], ['PIP', 'Performance improvement plan.'],
+  ['Social loafing', 'People pull less hard in a bigger group (Ringelmann). Group pay needs individual accountability too.'], ['Two-factor theory', 'Herzberg: pay prevents dissatisfaction; recognition and growth create satisfaction.'],
+  ['Appraisal interview types', 'Dessler\'s four: satisfactory-promotable, satisfactory-not promotable, unsatisfactory-correctable, unsatisfactory-uncorrectable.'], ['Emotional intelligence', 'Noticing your own emotions, reading other people\'s, and using both to guide behaviour (Salovey & Mayer). Contested as a measure.'],
 ];
 const REFS = [
   'Aguinis, H. (2019). Performance management (4th ed.). Chicago Business Press. ⚠️ edition to confirm',
@@ -33,17 +35,27 @@ const REFS = [
   'Brown, N. J. L., Sokal, A. D., & Friedman, H. L. (2013). The complex dynamics of wishful thinking: The critical positivity ratio. American Psychologist, 68(9), 801–813.',
   'Charan, R., Drotter, S., & Noel, J. (2001). The leadership pipeline. Jossey-Bass.',
   'DeRue, D. S., & Wellman, N. (2009). Developing leaders via experience. Journal of Applied Psychology, 94(4), 859–875.',
-  'Dessler, G. Human resource management. Pearson. Chapter on appraising and managing performance: the appraisal-interview checklist, handling a defensive employee, how to criticise. ⚠️ edition to confirm',
+  'Dessler, G. Human resource management. Pearson. Chapter on appraising and managing performance: types of appraisal interview, the appraisal-interview checklist, handling a defensive employee, how to criticise, formal written warnings, the engagement guide for managers. ⚠️ edition to confirm',
+  'Gallup. (2024). State of the global workplace: 2024 report. Gallup. India country-level data updated in the 2026 report.',
+  'Goleman, D. (1995). Emotional intelligence: Why it can matter more than IQ. Bantam Books.',
+  'Hackman, J. R., & Oldham, G. R. (1976). Motivation through the design of work: Test of a theory. Organizational Behavior and Human Performance, 16(2), 250–279.',
+  'Herzberg, F., Mausner, B., & Snyderman, B. B. (1959). The motivation to work. Wiley.',
+  'Hollis & Yakhou (2008) on ethics and pay-for-performance, and Katz (2001) on group pay designs, as cited in the course slides. ⚠️ full references to confirm',
+  'Kravitz, D. A., & Martin, B. (1986). Ringelmann rediscovered: The original article. Journal of Personality and Social Psychology, 50(5), 936–941.',
   'Kirkpatrick, D. L., & Kirkpatrick, J. D. (2006). Evaluating training programs: The four levels (3rd ed.). Berrett-Koehler.',
   'Losada, M., & Heaphy, E. (2004). The role of positivity and connectivity in the performance of business teams: A nonlinear dynamics model. American Behavioral Scientist, 47(6), 740–765.',
+  'Maslow, A. H. (1943). A theory of human motivation. Psychological Review, 50(4), 370–396.',
   'McCall, M. W., Lombardo, M. M., & Morrison, A. M. (1988). The lessons of experience. Lexington Books.',
   'McGehee, W., & Thayer, P. W. (1961). Training in business and industry. Wiley.',
   'Meyer, H. H., Kay, E., & French, J. R. P. (1965). Split roles in performance appraisal. Harvard Business Review, 43(1), 123–129.',
   "O'Boyle, E., & Aguinis, H. (2012). The best and the rest: Revisiting the norm of normality of individual performance. Personnel Psychology, 65(1), 79–119.",
+  'Pearson, S. D., Schneider, E. C., Kleinman, K. P., Coltin, K. L., & Singer, J. A. (2008). The impact of pay-for-performance on health care quality in Massachusetts, 2001–2003. Health Affairs, 27(4), 1167–1176.',
+  'Salovey, P., & Mayer, J. D. (1989–1990). Emotional intelligence. Imagination, Cognition and Personality, 9(3), 185–211.',
   'Supreme People\'s Court of China. (2013). Guiding Case No. 18: ZTE (Hangzhou) Co., Ltd. v. Wang Peng, labour contract dispute. ⚠️ confirm the English case title',
   'Zenger, J., & Folkman, J. (2013, March 15). The ideal praise-to-criticism ratio. Harvard Business Review.',
   'Zenger, J., & Folkman, J. (2014, January 15). Your employees want the negative feedback you hate to give. Harvard Business Review.',
   'Zenger, J., & Folkman, J. (2015). Feedback: The powerful paradox (white paper). Zenger Folkman.',
+  'Course slides provided by the professor: Rewards & Recognition; Performance Review Meetings & Managing Difficult Appraisal Discussions; Emotional Intelligence for Performance Review Meetings. Indian company examples (Schneider Electric India, HPCL, Honeywell India, NTPC, Tata Motors, JSPL, IBM, Maruti Suzuki, Dabur, IndianOil, IL&FS) are taken from them.',
 ];
 
 export default {
