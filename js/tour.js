@@ -306,6 +306,8 @@ function undoDemo(quiet) {
   const { d, saved } = demo;
   demo = null;
   try { d.undo(ctxRef, saved); } catch (e) { console.warn('tour undo', e); }
+  // the demo's "What changed" panel describes a change that is now undone: close it
+  document.getElementById('changesX')?.click();
   const msg = d.back?.(ctxRef, saved);
   if (msg && !quiet) toast(esc(msg), 2600);
   return true;
