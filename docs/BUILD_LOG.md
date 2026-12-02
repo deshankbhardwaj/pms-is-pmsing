@@ -322,3 +322,46 @@ All 10 existing dropdowns (the top-bar persona jump, Country Lens person and rol
 ### Differences from v0.5 (to fold into v0.6)
 9. Method Mixer "Why each method" rows (`usedBy`, `notBy`, `why` in `js/evidence.js`; live "Where in PRISM now").
 10. Tour v3: Method Mixer stop, course links, Show me demos with automatic undo.
+
+---
+
+## 2026-12-02 · Tour fix found while writing the presenter scripts (spec: v0.5)
+
+**Asked:** presenter scripts for 4 and 6 people that follow the tour (written as a separate doc, not in the repo).
+
+### What changed
+- **Tour:** when a "Show me" change is put back (Next, close, or "Put it back"), the tour now also closes the "What changed" panel. Before, the panel from the Pace demo stayed open over the next stops and still read "Pace → 5" after Pace was back at 9.
+
+### How it was checked
+- `tour_demo_test.py` now checks, at the stop after every demo, that the panel is closed: 14 new checks at 1440 and 390, all pass.
+
+---
+
+## 2026-12-02 (later) · About & Method finished; README rewritten (spec: v0.5)
+
+**Asked:** the last page (About & Method) looks unfinished; the README looks unfinished too.
+
+### What was wrong
+- **About & Method:** the rules were one long list that stopped at the v0.4 engines (nothing on the review conversation, pay-for-performance, bonus eligibility, pooling or the Country Lens). The Glossary sat beside a much longer References list, leaving a large empty block. "Open →" wrapped onto two lines. Four references still carried ⚠️ marks. The notice and the sidebar said "spec v0.4".
+- **README:** it never said what PRISM is or linked the live app. Its status was one run-on cell, it still said "no live presentation" and "Three.js in the app" (neither is true), and three of its open questions had been answered.
+
+### What changed
+- **About & Method**, in this order:
+  - **What PRISM is:** a short description, live counts (screens, people scored, pools, methods, rule files) and buttons for the tour, the personas and the Data Hub.
+  - **The cycle:** seven stages, each with one line and links to its screens, mapped to Aguinis's process, plus the "one core, many lenses" layers with live values.
+  - **One rating, worked out in full:** pick a persona (or anyone). Nine steps, each with its arithmetic, read from the engine: results, behaviours, growth, composite, gates → rating, pool and tier, interview type, pay, development. Opens Karan by default.
+  - **The rules, engine by engine:** nine cards (scoring, composite and gates, Method Mixer, ranking, Born 30 · Built 70, review and the conversation, rewards, development and training, Country Lens), each read live from its rule file, naming the file and linking its screen.
+  - **Brief coverage**, a new **Course material, applied** table, and **What PRISM does not claim** (invented data, rules as starting points, not legal advice, pharma not built, this year only, EI never a score, data stays in the browser).
+  - **Glossary:** 36 terms with a search box.
+  - **References:** 28 entries in six groups, two columns.
+- **References checked:** Aguinis is now the 5th edition (Sage, 2023; earlier editions were Chicago Business Press). Dessler is Dessler & Varkkey, 17th ed. (Pearson, 2024). Katz (2001) found in full: *Sports teams as a model for workplace teams*, Academy of Management Executive, 15(3), 56–69. Guiding Case No. 18 confirmed: Supreme People's Court, released 8 November 2013; English title from Stanford's China Guiding Cases Project. Hollis & Yakhou (2008) could not be traced, so it is cited only as it appears in the course slides, and the page says so.
+- **Sidebar and notice:** "spec v0.5", and the build date.
+- **README** rewritten: what PRISM is, the live link, the 15 screens by cycle stage, how to run it, how to load your own data, the rule files, the checks, a status table, and a note on what was built since v0.5. The docs rules, versions table, spec map and folder map are kept and corrected. The open questions section is dropped (Deshank). No roll numbers anywhere: the group adds those.
+
+### How it was checked
+- New `about_test.py`: all 7 personas and every 37th person in the picker render with no blank, NaN or undefined text; the arithmetic for Karan, Arjun, Zhang and Chen was checked by hand against the engine (for example Karan: 3.94 × 70 + 4.67 × 20 + 3.87 × 10 = 4.08, capped at 2 by the gate); the glossary search finds, empties and restores; "full profile" opens the drawer; the tour button starts the tour.
+- The About page with three uploaded files (Acme xlsx, one employee, VoltBridge without Sales): no blank text, no errors.
+- Screenshots at 1440 and 390 looked at. Smoke (six sizes), UI, data, layout, feedback, dropdown, pools, course, tour, tour-extra and tour-demo suites pass; axe-core finds nothing; `check_engine.mjs` passes.
+
+### Differences from v0.5 (to fold into v0.6)
+11. About & Method: worked rating, nine live rule cards, course material map, limits, searchable glossary, grouped references.
